@@ -28,35 +28,34 @@ files:
     size: 84,8 KB
 ---
 
-OpenLNK ist eine Clean-Room-Neuimplementierung des seriellen
-MS-DOS-5.0/6.22-Protokolls von `INTERLNK.EXE` und `INTERSVR.EXE`. Über ein einfaches
-**3-Draht-RS-232-Nullmodemkabel** (`TXD ↔ RXD`, `RXD ↔ TXD`, `GND`) kommunizieren 
-moderne PCs direkt mit echter DOS-Hardware bis **115200 Baud** ohne DOSBox.
+OpenLNK ist eine Clean-Room-Neuimplementierung des seriellen Protokolls von `INTERLNK.EXE` und `INTERSVR.EXE` aus MS-DOS 5.0 und 6.22. Über ein einfaches **3-Draht-Nullmodemkabel** (RS-232: `TXD ↔ RXD`, `RXD ↔ TXD`, `GND`) kommunizieren moderne PCs direkt und ohne DOSBox mit echter DOS-Hardware bei bis zu **115200 Baud**.
 
 ### Kurzanleitung
 
 - **Verzeichnis vom modernen PC für DOS freigeben:**
+
   ```sh
   opensvr --port /dev/ttyUSB0 --dir ~/dos_share --label DOSSHARE -v
   ```
-  Auf DOS-Seite entweder Original-`INTERLNK.EXE` oder `DEVICE=C:\OPENLNK\OPENLNK.SYS /COM1`
-  laden. Alternativ ohne Neustart direkt `OPENLNK /COM1 /DIR` aufrufen.
-- **Vom modernen PC auf einen DOS-Server (`INTERSVR` / `OPENSVR`) zugreifen:**
+
+  Auf DOS-Seite entweder das originale `INTERLNK.EXE` oder `DEVICE=C:\OPENLNK\OPENLNK.SYS /COM1` laden. Alternativ ohne Neustart direkt `OPENLNK /COM1 /DIR` aufrufen.
+
+- **Vom modernen PC auf einen DOS-Server (`INTERSVR` oder `OPENSVR`) zugreifen:**
+
   ```sh
   openlnk --port /dev/ttyUSB0 --unit C ls
   openlnk --port /dev/ttyUSB0 --unit C shell
   ```
-- **Hinweis für macOS:** Da die Universal-Binaries ad-hoc signiert sind, nach dem
-  Browser-Download vor dem Entpacken das Quarantäne-Attribut entfernen:
-  ```sh
-  xattr -c openlnk-v0.3.2-macos-universal.tar.gz && tar -xzf openlnk-v0.3.2-macos-universal.tar.gz
-  ```
+
+**Hinweis für macOS:** Da die Universal-Binaries nur ad-hoc signiert sind, nach dem Download über den Browser noch vor dem Entpacken das Quarantäne-Attribut entfernen:
+
+```sh
+xattr -c openlnk-v0.3.2-macos-universal.tar.gz && tar -xzf openlnk-v0.3.2-macos-universal.tar.gz
+```
 
 ### SHA-256-Prüfsummen (v0.3.2)
 
-Die Prüfsummen stehen auch als Datei
-[SHA256SUMS.txt](https://github.com/joberthel/openlnk/releases/download/v0.3.2/SHA256SUMS.txt)
-bei den [GitHub Releases](https://github.com/joberthel/openlnk/releases/tag/v0.3.2) bereit:
+Die Prüfsummen stehen auch als Datei [SHA256SUMS.txt](https://github.com/joberthel/openlnk/releases/download/v0.3.2/SHA256SUMS.txt) bei den [GitHub-Releases](https://github.com/joberthel/openlnk/releases/tag/v0.3.2) bereit:
 
 ```text
 3aa22b66f44b718d07fa5520708062b8ea02ff68163f981ce9930867c9cbe027  openlnk-v0.3.2-macos-universal.tar.gz
