@@ -6,7 +6,7 @@ project: highscreen-organizer
 
 Auf meinem Esstisch liegt ein alter **Highscreen Handy Organizer**, ein kleiner DOS-5.0-Taschencomputer. Ursprünglich gehörte er meinem Opa, irgendwann haben mein Bruder und ich ihn von unserem Onkel bekommen. Technisch ist das Gerät sehr schlicht, aber für mich hängt viel daran: Anfang der 2000er habe ich mir den QBasic-Crashkurs von [QBasic.de](http://qbasic.de/) heruntergeladen und ausgedruckt. Ich habe gelernt, was Variablen und Schleifen sind, und meine ersten eigenen Programme auf dem Gerät getippt. Darunter waren kleine Helfer, die mir Gleichungen für die Mathe-Hausaufgaben gelöst haben.
 
-![Der Highscreen Handy Organizer auf meinem Schreibtisch](./bilder/highscreen-01-handy-organizer.jpg "Der Highscreen Handy Organizer auf meinem Schreibtisch")
+![Der Highscreen Handy Organizer auf meinem Esstisch](./bilder/highscreen-01-handy-organizer.jpg "Der Highscreen Handy Organizer auf meinem Esstisch")
 
 ## Das Speicher- und Stromproblem
 
