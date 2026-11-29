@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+---
+
+<BaseLayout title="Kontakt" description={`Kontaktmöglichkeiten zu ${SITE.author}.`}>
+  <h1>Kontakt</h1>
+  <p>
+    Fragen zu einem Projekt, Hinweise auf Fehler oder Rückmeldungen zu den Programmen freue ich mich jederzeit per
+    E-Mail zu lesen.
+  </p>
+
+  <dl class="infobox">
+    <dt>E-Mail:</dt>
+    <dd class="mono"><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd>
+    <dt>GitHub:</dt>
+    <dd class="mono"><a href={SITE.githubUrl}>{SITE.githubUrl.replace(/^https?:\/\//, '')}</a></dd>
+  </dl>
+
+  <p class="klein">
+    Bei Fehlermeldungen oder Verbesserungsvorschlägen zu einem der angebotenen Programme kann auch direkt ein Issue im
+    jeweiligen <a href={SITE.githubUrl}>GitHub-Repository</a> angelegt werden.
+  </p>
+</BaseLayout>

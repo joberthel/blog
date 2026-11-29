@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+import { excerptOf, getProjects, getPublishedStories, isoDate, projectUrl, storyUrl } from '../lib/content';
+
+const stories = await getPublishedStories();
+const projects = new Map((await getProjects()).map((p) => [p.id, p]));
+
+// Nach Jahren gruppieren (Stories sind bereits absteigend sortiert)
+const years = new Map<number, typeof stories>();
+for (const story of stories) {
+  const year = story.data.date.getUTCFullYear();
+  years.set(year, [...(years.get(year) ?? []), story]);
+}
+---
+
+<BaseLayout>
+  <h1>Neueste Einträge</h1>
+  <p>{SITE.description}</p>
+
+  {stories.length === 0 && <p>Noch keine Einträge vorhanden.</p>}
+
+  {
+    [...years].map(([year, entries]) => (
+      <section aria-labelledby={`jahr-${year}`}>
+        <h2 id={`jahr-${year}`}>{year}</h2>
+        <ul class="stream">
+          {entries.map((story) => {
+            const project = projects.get(story.data.project.id);
+            return (
+              <li>
+                <time class="datum" datetime={isoDate(story.data.date)}>
+                  {isoDate(story.data.date)}
+                </time>{' '}
+                {project && (
+                  <a class="tag" href={projectUrl(project.id)}>
+                    [{project.data.title}]
+                  </a>
+                )}{' '}
+                <a href={storyUrl(story.id)}>{story.data.title}</a>
+                <span class="auszug">{excerptOf(story)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))
+  }
+</BaseLayout>

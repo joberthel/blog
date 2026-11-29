@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  downloadPageUrl,
+  getDownloads,
+  getProjects,
+  getPublishedStories,
+  isoDate,
+  projectUrl,
+  storiesOfProject,
+  storyUrl,
+  url,
+} from '../../lib/content';
+
+const projects = await getProjects();
+const stories = await getPublishedStories();
+const downloads = await getDownloads();
+
+const items = projects.map((project) => {
+  const entries = storiesOfProject(stories, project.id);
+  const latest = entries.at(-1);
+  const projectDownloads = downloads.filter((d) => d.data.project?.id === project.id);
+  return { project, entries, latest, projectDownloads };
+});
+---
+
+<BaseLayout title="Projekte" description="Übersicht aller Projekte mit Status und Logbuch-Einträgen.">
+  <h1>Projekte</h1>
+  <p>
+    Alle laufenden und abgeschlossenen Projekte auf einen Blick. Ein Klick auf den Projektnamen öffnet die eigene
+    Projektseite mit dem vollständigen Logbuch.
+  </p>
+
+  {
+    items.length === 0 ? (
+      <p>Noch keine Projekte angelegt.</p>
+    ) : (
+      <>
+        <div class="tabelle-scroll">
+          <table class="tabelle">
+            <caption>
+              Projektübersicht ({items.length} {items.length === 1 ? 'Projekt' : 'Projekte'})
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Projekt</th>
+                <th scope="col">Status</th>
+                <th scope="col">Gestartet</th>
+                <th scope="col" class="zahl">Einträge</th>
+                <th scope="col">Letzter Eintrag</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map(({ project, entries, latest }) => (
+                <tr>
+                  <th scope="row">
+                    <a href={projectUrl(project.id)}>{project.data.title}</a>
+                  </th>
+                  <td>
+                    <span class={`status status-${project.data.status}`}>{project.data.status}</span>
+                  </td>
+                  <td class="mono">
+                    <time datetime={isoDate(project.data.startedAt)}>{isoDate(project.data.startedAt)}</time>
+                  </td>
+                  <td class="zahl mono">{entries.length}</td>
+                  <td class="mono">
+                    {latest ? (
+                      <time datetime={isoDate(latest.data.date)}>{isoDate(latest.data.date)}</time>
+                    ) : (
+                      '–'
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <hr />
+
+        {items.map(({ project, entries, latest, projectDownloads }) => {
+          const previewEntries = entries.slice(-3);
+          return (
+            <article id={project.id} class="download-kasten">
+              <h2>
+                <a href={projectUrl(project.id)}>{project.data.title}</a>{' '}
+                <span class={`status status-${project.data.status}`}>{project.data.status}</span>
+              </h2>
+              <p class="meta">
+                Gestartet: <time class="datum" datetime={isoDate(project.data.startedAt)}>{isoDate(project.data.startedAt)}</time>
+                {' | Einträge: '}
+                <span class="mono">{entries.length}</span>
+                {latest && (
+                  <>
+                    {' | Letztes Update: '}
+                    <time class="datum" datetime={isoDate(latest.data.date)}>{isoDate(latest.data.date)}</time>
+                  </>
+                )}
+              </p>
+
+              <p>{project.data.summary}</p>
+
+              {previewEntries.length > 0 && (
+                <ul class="plattform-liste">
+                  {previewEntries.map((story) => {
+                    const chapterNum = entries.indexOf(story) + 1;
+                    return (
+                      <li>
+                        <span class="mono">Teil {chapterNum}</span>{' '}
+                        <span class="klein mono">({isoDate(story.data.date)})</span>:{' '}
+                        <a href={storyUrl(story.id)}>{story.data.title}</a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              <p class="download-links">
+                <a href={projectUrl(project.id)}>
+                  » Projekt-Logbuch ({entries.length} {entries.length === 1 ? 'Eintrag' : 'Einträge'})
+                </a>
+                {latest && (
+                  <>
+                    {' | '}
+                    <a href={storyUrl(latest.id)}>» Neuester Eintrag</a>
+                  </>
+                )}
+                {projectDownloads.map((dl) => (
+                  <>
+                    {' | '}
+                    <a href={downloadPageUrl(dl.id)}>
+                      » Download: {dl.data.navTitle ?? dl.data.title} (v{dl.data.version})
+                    </a>
+                  </>
+                ))}
+              </p>
+            </article>
+          );
+        })}
+      </>
+    )
+  }
+
+  <p class="klein">
+    Alle Einträge chronologisch über alle Projekte hinweg stehen auf der <a href={url('/')}>Startseite</a>.
+  </p>
+</BaseLayout>

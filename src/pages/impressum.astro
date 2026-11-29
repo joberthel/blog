@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+---
+
+<BaseLayout title="Impressum" description={`Impressum und Angaben gemäß § 5 DDG für ${SITE.title}.`} noindex>
+  <h1>Impressum</h1>
+
+  <h2>Angaben gemäß § 5 DDG</h2>
+  <p>
+    {SITE.author}<br />
+    {SITE.address.street}<br />
+    {SITE.address.city}<br />
+    {SITE.address.country}
+  </p>
+
+  <h2>Kontakt</h2>
+  <p>
+    E-Mail: <a class="mono" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+  </p>
+
+  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+  <p>
+    {SITE.author}<br />
+    {SITE.address.street}, {SITE.address.city}
+  </p>
+
+  <hr />
+
+  <h2>Datenschutzhinweis</h2>
+  <p>
+    Diese Webseite ist rein statisch aufgebaut: Es werden <strong>keine Cookies</strong> gesetzt,{' '}
+    <strong>kein Analyse- oder Tracking-Skript</strong> eingebunden und keine externen Schriftarten nachgeladen.
+  </p>
+  <p class="klein">
+    Hinweis zum Hosting: Die Seite wird über GitHub Pages ausgeliefert. Beim Aufruf verarbeitet der Hosting-Anbieter
+    technisch notwendige Verbindungsdaten (z.&nbsp;B. IP-Adresse und Zeitstempel in Server-Logdateien), um die Seiten
+    auszuliefern und die Betriebssicherheit zu gewährleisten.
+  </p>
+</BaseLayout>

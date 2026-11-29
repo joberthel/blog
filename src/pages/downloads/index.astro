@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  downloadHref,
+  downloadPageUrl,
+  getDownloads,
+  getProjects,
+  isoDate,
+  projectUrl,
+  resolveFileSize,
+  url,
+} from '../../lib/content';
+
+const downloads = await getDownloads();
+const projects = new Map((await getProjects()).map((p) => [p.id, p]));
+
+const rendered = downloads.map((entry) => {
+  const project = entry.data.project ? projects.get(entry.data.project.id) : undefined;
+  const files = entry.data.files.map((file) => ({
+    ...file,
+    href: downloadHref(file.url),
+    resolvedSize: resolveFileSize(file.url, file.size),
+  }));
+  return { entry, project, files };
+});
+---
+
+<BaseLayout
+  title="Downloads"
+  description="Selbst geschriebene Programme und Werkzeuge zum Herunterladen inklusive Link zum Quellcode auf GitHub."
+>
+  <h1>Downloads</h1>
+  <p>
+    Hier stehen kleine Programme, Werkzeuge und Spiele zum Herunterladen bereit, die im Rahmen meiner Projekte
+    entstanden sind. Zu jedem Programm gibt es eine eigene Detailseite sowie den vollständigen Quellcode auf GitHub.
+  </p>
+
+  {
+    rendered.length === 0 ? (
+      <p>Aktuell sind noch keine Downloads eingetragen.</p>
+    ) : (
+      <>
+        <div class="tabelle-scroll">
+          <table class="tabelle">
+            <caption>Verfügbare Programme ({rendered.length})</caption>
+            <thead>
+              <tr>
+                <th scope="col">Programm</th>
+                <th scope="col">Version</th>
+                <th scope="col">Herunterladen</th>
+                <th scope="col">Quellcode</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rendered.map(({ entry, files }) => (
+                <tr>
+                  <th scope="row">
+                    <a href={downloadPageUrl(entry.id)}>{entry.data.title}</a>
+                    {entry.data.subtitle && <span class="unterzeile">{entry.data.subtitle}</span>}
+                  </th>
+                  <td class="mono">{entry.data.version}</td>
+                  <td>
+                    <ul class="plattform-liste">
+                      {files.map((file) => (
+                        <li>
+                          <a href={file.href}>{file.platform}</a>
+                          {file.resolvedSize && <span class="klein mono"> ({file.resolvedSize})</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </td>
+                  <td class="mono">
+                    <a href={entry.data.sourceUrl}>GitHub</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <hr />
+
+        {rendered.map(({ entry, project, files }) => (
+          <article id={entry.id} class="download-kasten">
+            <h2>
+              <a href={downloadPageUrl(entry.id)}>{entry.data.title}</a>{' '}
+              <span class="mono">v{entry.data.version}</span>
+              {entry.data.subtitle && <span class="unterzeile">{entry.data.subtitle}</span>}
+            </h2>
+            <p class="meta">
+              Stand: <time class="datum" datetime={isoDate(entry.data.date)}>{isoDate(entry.data.date)}</time>
+              {' | System: '}
+              <span class="mono">{files.map((f) => f.platform).join(', ')}</span>
+              {entry.data.license && (
+                <>
+                  {' | Lizenz: '}
+                  <span class="mono">{entry.data.license}</span>
+                </>
+              )}
+              {project && (
+                <>
+                  {' | Projekt: '}
+                  <a class="tag" href={projectUrl(project.id)}>
+                    [{project.data.title}]
+                  </a>
+                </>
+              )}
+            </p>
+
+            <p>{entry.data.summary}</p>
+
+            <p class="download-links">
+              {files.map((file, i) => (
+                <>
+                  {i > 0 && ' · '}
+                  <a href={file.href}>
+                    » {file.platform}
+                    {file.resolvedSize ? ` (${file.resolvedSize})` : ''}
+                  </a>
+                </>
+              ))}
+              {' | '}
+              <a href={entry.data.sourceUrl}>» Quellcode auf GitHub</a>
+              {' | '}
+              <a href={downloadPageUrl(entry.id)}>» Detailseite</a>
+            </p>
+          </article>
+        ))}
+      </>
+    )
+  }
+
+  <p class="klein">
+    Hinweis: Alle Programme werden ohne Gewähr bereitgestellt. Details zu Lizenz und Kompilierung stehen im jeweiligen
+    GitHub-Repository. Zurück zur <a href={url('/')}>Startseite</a>.
+  </p>
+</BaseLayout>

@@ -1,0 +1,15 @@
+# Build-Ausgabe
+dist/
+.astro/
+
+# Abhängigkeiten
+node_modules/
+
+# Logs & Umgebungen
+*.log
+.env
+.env.*
+!.env.example
+
+# Systemdateien
+.DS_Store

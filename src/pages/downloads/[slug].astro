@@ -1,0 +1,120 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  downloadHref,
+  fileNameOf,
+  getDownloads,
+  isoDate,
+  projectUrl,
+  resolveFileSize,
+  url,
+  type Download,
+} from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const downloads = await getDownloads();
+  return downloads.map((item) => ({ params: { slug: item.id }, props: { item } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  item: Download;
+}
+
+const { item } = Astro.props;
+const { Content } = await render(item);
+const hasBody = (item.body ?? '').trim().length > 0;
+const project = item.data.project ? await getEntry(item.data.project) : undefined;
+const hasChecksums = item.data.files.some((f) => Boolean(f.sha256));
+---
+
+<BaseLayout
+  title={item.data.subtitle ? `${item.data.title} – ${item.data.subtitle}` : item.data.title}
+  description={item.data.summary}
+>
+  <p class="brotkrumen"><a href={url('/downloads/')}>Downloads</a> » {item.data.title}</p>
+  <h1>{item.data.title}</h1>
+  {item.data.subtitle && <p class="seiten-untertitel">{item.data.subtitle}</p>}
+
+  <dl class="infobox">
+    <dt>Version:</dt>
+    <dd class="mono">{item.data.version}</dd>
+    <dt>Stand:</dt>
+    <dd class="mono"><time datetime={isoDate(item.data.date)}>{isoDate(item.data.date)}</time></dd>
+    {
+      item.data.license && (
+        <>
+          <dt>Lizenz:</dt>
+          <dd class="mono">{item.data.license}</dd>
+        </>
+      )
+    }
+    <dt>Quellcode:</dt>
+    <dd class="mono"><a href={item.data.sourceUrl}>GitHub-Repository</a></dd>
+    {
+      project && (
+        <>
+          <dt>Projekt:</dt>
+          <dd>
+            <a class="tag" href={projectUrl(project.id)}>
+              [{project.data.title}]
+            </a>
+          </dd>
+        </>
+      )
+    }
+  </dl>
+
+  <p class="zusammenfassung">{item.data.summary}</p>
+
+  <h2>Dateien herunterladen</h2>
+  <div class="tabelle-scroll">
+    <table class="tabelle">
+      <thead>
+        <tr>
+          <th scope="col">Plattform / Variante</th>
+          <th scope="col">Datei</th>
+          <th scope="col" class="zahl">Größe</th>
+          {hasChecksums && <th scope="col">SHA-256</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          item.data.files.map((file) => {
+            const size = resolveFileSize(file.url, file.size);
+            return (
+              <tr>
+                <th scope="row">{file.platform}</th>
+                <td class="mono">
+                  <a href={downloadHref(file.url)}>{fileNameOf(file.url)}</a>
+                </td>
+                <td class="zahl mono">{size ?? '–'}</td>
+                {hasChecksums && <td class="mono klein">{file.sha256 ?? '–'}</td>}
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+
+  {
+    hasBody && (
+      <>
+        <hr />
+        <h2>Hinweise</h2>
+        <div class="prosa">
+          <Content />
+        </div>
+      </>
+    )
+  }
+
+  <hr />
+  <p class="blaettern">
+    <a href={url('/downloads/')}>← Alle Downloads</a>
+    <span aria-hidden="true">|</span>
+    <a href={item.data.sourceUrl}>Quellcode auf GitHub →</a>
+  </p>
+</BaseLayout>

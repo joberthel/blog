@@ -1,0 +1,88 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  excerptOf,
+  getPublishedStories,
+  isoDate,
+  longDate,
+  projectUrl,
+  storiesOfProject,
+  storyUrl,
+  type Story,
+} from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const stories = await getPublishedStories();
+  return stories.map((story) => ({ params: { slug: story.id }, props: { story, all: stories } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  story: Story;
+  all: Story[];
+}
+
+const { story, all } = Astro.props;
+const project = await getEntry(story.data.project);
+if (!project) throw new Error(`Projekt "${story.data.project.id}" für Story "${story.id}" nicht gefunden.`);
+
+const { Content } = await render(story);
+const chapters = storiesOfProject(all, project.id);
+const index = chapters.findIndex((entry) => entry.id === story.id);
+const previous = index > 0 ? chapters[index - 1] : undefined;
+const next = index < chapters.length - 1 ? chapters[index + 1] : undefined;
+---
+
+<BaseLayout title={story.data.title} description={excerptOf(story)}>
+  <article>
+    <header>
+      <p class="brotkrumen">
+        <a href={projectUrl(project.id)}>{project.data.title}</a> » Eintrag {index + 1}
+      </p>
+      <h1>{story.data.title}</h1>
+      <p class="meta">
+        <time class="datum" datetime={isoDate(story.data.date)} title={longDate(story.data.date)}>
+          {isoDate(story.data.date)}
+        </time>
+        {' | Projekt: '}
+        <a class="tag" href={projectUrl(project.id)}>[{project.data.title}]</a>
+        {' | '}
+        <span class="mono">Eintrag {index + 1} von {chapters.length}</span>
+        {story.data.draft && <strong>{' | ENTWURF'}</strong>}
+      </p>
+    </header>
+
+    <hr />
+
+    <div class="prosa">
+      <Content />
+    </div>
+  </article>
+
+  <hr />
+
+  <nav class="blaettern" aria-label="Einträge im Projekt">
+    {
+      previous ? (
+        <a href={storyUrl(previous.id)} rel="prev" title={previous.data.title}>
+          ← Vorheriger Eintrag im Projekt
+        </a>
+      ) : (
+        <span class="inaktiv">← Vorheriger Eintrag im Projekt</span>
+      )
+    }
+    <span aria-hidden="true">|</span>
+    <a href={projectUrl(project.id)}>Projektübersicht</a>
+    <span aria-hidden="true">|</span>
+    {
+      next ? (
+        <a href={storyUrl(next.id)} rel="next" title={next.data.title}>
+          Nächster Eintrag im Projekt →
+        </a>
+      ) : (
+        <span class="inaktiv">Nächster Eintrag im Projekt →</span>
+      )
+    }
+  </nav>
+</BaseLayout>

@@ -1,0 +1,101 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  downloadHref,
+  downloadPageUrl,
+  excerptOf,
+  getDownloads,
+  getProjects,
+  getPublishedStories,
+  isoDate,
+  storiesOfProject,
+  storyUrl,
+  url,
+  type Project,
+} from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const entries = storiesOfProject(await getPublishedStories(), project.id);
+const projectDownloads = (await getDownloads()).filter((d) => d.data.project?.id === project.id);
+---
+
+<BaseLayout title={project.data.title} description={project.data.summary}>
+  <p class="brotkrumen"><a href={url('/projekte/')}>Projekte</a> » {project.data.title}</p>
+  <h1>{project.data.title}</h1>
+
+  <dl class="infobox">
+    <dt>Status:</dt>
+    <dd><span class={`status status-${project.data.status}`}>{project.data.status}</span></dd>
+    <dt>Gestartet:</dt>
+    <dd class="mono"><time datetime={isoDate(project.data.startedAt)}>{isoDate(project.data.startedAt)}</time></dd>
+    <dt>Einträge:</dt>
+    <dd class="mono">{entries.length}</dd>
+  </dl>
+
+  <p class="zusammenfassung">{project.data.summary}</p>
+
+  <div class="prosa">
+    <Content />
+  </div>
+
+  {
+    projectDownloads.length > 0 && (
+      <>
+        <hr />
+        <h2>Downloads zum Projekt</h2>
+        <ul>
+          {projectDownloads.map((item) => (
+            <li>
+              <a href={downloadPageUrl(item.id)}>
+                <strong>{item.data.title}</strong>
+              </a>{' '}
+              <span class="mono">(v{item.data.version})</span>:{' '}
+              {item.data.files.map((file, i) => (
+                <>
+                  {i > 0 && ' · '}
+                  <a href={downloadHref(file.url)}>{file.platform}</a>
+                </>
+              ))}
+              {' | '}
+              <a href={item.data.sourceUrl}>Quellcode (GitHub)</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+
+  <hr />
+
+  <h2>Logbuch</h2>
+  {
+    entries.length === 0 ? (
+      <p>Zu diesem Projekt gibt es noch keine Einträge.</p>
+    ) : (
+      <ol class="logbuch">
+        {entries.map((story, index) => (
+          <li>
+            <span class="mono">Teil {index + 1}</span> ·{' '}
+            <time class="datum" datetime={isoDate(story.data.date)}>
+              {isoDate(story.data.date)}
+            </time>{' '}
+            · <a href={storyUrl(story.id)}>{story.data.title}</a>
+            <span class="auszug">{excerptOf(story)}</span>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</BaseLayout>

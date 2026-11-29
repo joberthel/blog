@@ -1,0 +1,134 @@
+---
+import '../styles/retro.css';
+import { SITE } from '../config';
+import {
+  downloadPageUrl,
+  getDownloads,
+  getProjects,
+  getPublishedStories,
+  isoDate,
+  projectUrl,
+  url,
+} from '../lib/content';
+
+interface Props {
+  /** Seitentitel (ohne Seitennamen) */
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const { title, description = SITE.description, noindex = false } = Astro.props;
+const pageTitle = title ? `${title} – ${SITE.title}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const current = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isCurrent = (href: string) => (href.replace(/\/+$/, '') || '/') === current;
+
+const projects = await getProjects();
+const downloads = await getDownloads();
+const stories = await getPublishedStories();
+const lastUpdate = stories[0]?.data.date;
+
+const mainNav = [
+  { href: url('/'), label: 'Startseite' },
+  { href: url('/projekte/'), label: 'Projekte' },
+  { href: url('/downloads/'), label: 'Downloads' },
+  { href: url('/kontakt/'), label: 'Kontakt' },
+];
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.title} (RSS)`} href={url('/rss.xml')} />
+  </head>
+  <body>
+    <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+    <div class="seite">
+      <header class="kopf">
+        <p class="logo"><a href={url('/')}>{SITE.title}</a></p>
+        <p class="untertitel">{SITE.tagline}</p>
+        <hr />
+      </header>
+
+      <nav class="navi" aria-label="Hauptnavigation">
+        <h2 class="navi-titel">Navigation</h2>
+        <ul>
+          {
+            mainNav.map((item) => (
+              <li>
+                <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <h2 class="navi-titel">Projekte</h2>
+        <ul>
+          {
+            projects.map((project) => (
+              <li>
+                <a
+                  href={projectUrl(project.id)}
+                  aria-current={isCurrent(projectUrl(project.id)) ? 'page' : undefined}
+                >
+                  {project.data.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        {
+          downloads.length > 0 && (
+            <>
+              <h2 class="navi-titel">Downloads</h2>
+              <ul>
+                {downloads.map((item) => (
+                  <li>
+                    <a
+                      href={downloadPageUrl(item.id)}
+                      aria-current={isCurrent(downloadPageUrl(item.id)) ? 'page' : undefined}
+                    >
+                      {item.data.navTitle ?? item.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </nav>
+
+      <main id="inhalt" class="inhalt" tabindex="-1">
+        <slot />
+      </main>
+
+      <footer class="fuss">
+        <hr />
+        <p>
+          &copy; {new Date().getFullYear()} {SITE.author}
+          {lastUpdate && (
+            <>
+              {' · Letzter Eintrag: '}
+              <time datetime={isoDate(lastUpdate)}>{isoDate(lastUpdate)}</time>
+            </>
+          )}
+          {' · '}
+          <a href={url('/impressum/')}>Impressum</a>
+          {' · '}
+          <a href={url('/rss.xml')}>RSS</a>
+        </p>
+        <p class="klein">Kein JavaScript, keine Cookies, kein Tracking. Optimiert für jeden Browser.</p>
+      </footer>
+    </div>
+  </body>
+</html>
