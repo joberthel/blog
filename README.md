@@ -51,6 +51,7 @@ title: Mein neues Projekt
 summary: Ein bis zwei Sätze, worum es geht.
 status: aktiv # aktiv | pausiert | abgeschlossen
 startedAt: 2026-12-01
+draft: true # optional – nur in `pnpm dev` sichtbar, nicht im Build (samt Stories & Downloads)
 ---
 
 Optionale, ausführlichere Einleitung in Markdown.
@@ -94,6 +95,7 @@ date: 2026-12-15
 summary: Kurze Beschreibung in ein bis zwei Sätzen.
 sourceUrl: https://github.com/joberthel/mein-werkzeug
 license: MIT # optional
+draft: true # optional – nur in `pnpm dev` sichtbar, nicht im Build
 project: highscreen-organizer # optional – verlinkt das zugehörige Projekt-Logbuch
 files:
   - platform: Windows (64-Bit)
