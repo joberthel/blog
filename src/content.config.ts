@@ -17,7 +17,8 @@ const stories = defineCollection({
   schema: z.strictObject({
     title: z.string().min(1),
     date: z.coerce.date(),
-    project: reference('projects'),
+    /** Optional – ohne Angabe steht die Story für sich allein */
+    project: reference('projects').optional(),
     draft: z.boolean().default(false),
     /** Optionaler Auszug für Startseite & RSS (sonst automatisch aus dem Text) */
     excerpt: z.string().optional(),

@@ -9,7 +9,7 @@ export async function GET(context: APIContext) {
 
   const items = await Promise.all(
     stories.map(async (story) => {
-      const project = await getEntry(story.data.project);
+      const project = story.data.project && (await getEntry(story.data.project));
       return {
         title: project ? `[${project.data.title}] ${story.data.title}` : story.data.title,
         pubDate: story.data.date,

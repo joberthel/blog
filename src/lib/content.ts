@@ -70,7 +70,7 @@ export async function getDownloads(): Promise<Download[]> {
 /** Stories eines Projekts in aufsteigender Reihenfolge (Logbuch). */
 export function storiesOfProject(stories: Story[], projectId: string): Story[] {
   return stories
-    .filter((story) => story.data.project.id === projectId)
+    .filter((story) => story.data.project?.id === projectId)
     .sort((a, b) => a.data.date.getTime() - b.data.date.getTime() || a.id.localeCompare(b.id));
 }
 

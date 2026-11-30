@@ -10,6 +10,7 @@ import {
   projectUrl,
   storiesOfProject,
   storyUrl,
+  url,
   type Story,
 } from '../../lib/content';
 
@@ -24,11 +25,12 @@ interface Props {
 }
 
 const { story, all } = Astro.props;
-const project = await getEntry(story.data.project);
-if (!project) throw new Error(`Projekt "${story.data.project.id}" für Story "${story.id}" nicht gefunden.`);
+const projectRef = story.data.project;
+const project = projectRef && (await getEntry(projectRef));
+if (projectRef && !project) throw new Error(`Projekt "${projectRef.id}" für Story "${story.id}" nicht gefunden.`);
 
 const { Content } = await render(story);
-const chapters = storiesOfProject(all, project.id);
+const chapters = project ? storiesOfProject(all, project.id) : [];
 const index = chapters.findIndex((entry) => entry.id === story.id);
 const previous = index > 0 ? chapters[index - 1] : undefined;
 const next = index < chapters.length - 1 ? chapters[index + 1] : undefined;
@@ -38,17 +40,37 @@ const next = index < chapters.length - 1 ? chapters[index + 1] : undefined;
   <article>
     <header>
       <p class="brotkrumen">
-        <a href={projectUrl(project.id)}>{project.data.title}</a> » Eintrag {index + 1}
+        {
+          project ? (
+            <>
+              <a href={projectUrl(project.id)}>{project.data.title}</a> » Eintrag {index + 1}
+            </>
+          ) : (
+            <>
+              <a href={url('/')}>Startseite</a> » {story.data.title}
+            </>
+          )
+        }
       </p>
       <h1>{story.data.title}</h1>
       <p class="meta">
         <time class="datum" datetime={isoDate(story.data.date)} title={longDate(story.data.date)}>
           {isoDate(story.data.date)}
         </time>
-        {' | Projekt: '}
-        <a class="tag" href={projectUrl(project.id)}>[{project.data.title}]</a>
-        {' | '}
-        <span class="mono">Eintrag {index + 1} von {chapters.length}</span>
+        {
+          project && (
+            <>
+              {' | Projekt: '}
+              <a class="tag" href={projectUrl(project.id)}>
+                [{project.data.title}]
+              </a>
+              {' | '}
+              <span class="mono">
+                Eintrag {index + 1} von {chapters.length}
+              </span>
+            </>
+          )
+        }
         {story.data.draft && <strong>{' | ENTWURF'}</strong>}
       </p>
     </header>
@@ -62,26 +84,34 @@ const next = index < chapters.length - 1 ? chapters[index + 1] : undefined;
 
   <hr />
 
-  <nav class="blaettern" aria-label="Einträge im Projekt">
+  <nav class="blaettern" aria-label={project ? 'Einträge im Projekt' : 'Story-Navigation'}>
     {
-      previous ? (
-        <a href={storyUrl(previous.id)} rel="prev" title={previous.data.title}>
-          ← Vorheriger Eintrag im Projekt
-        </a>
+      project ? (
+        <>
+          {
+            previous ? (
+              <a href={storyUrl(previous.id)} rel="prev" title={previous.data.title}>
+                ← Vorheriger Eintrag im Projekt
+              </a>
+            ) : (
+              <span class="inaktiv">← Vorheriger Eintrag im Projekt</span>
+            )
+          }
+          <span aria-hidden="true">|</span>
+          <a href={projectUrl(project.id)}>Projektübersicht</a>
+          <span aria-hidden="true">|</span>
+          {
+            next ? (
+              <a href={storyUrl(next.id)} rel="next" title={next.data.title}>
+                Nächster Eintrag im Projekt →
+              </a>
+            ) : (
+              <span class="inaktiv">Nächster Eintrag im Projekt →</span>
+            )
+          }
+        </>
       ) : (
-        <span class="inaktiv">← Vorheriger Eintrag im Projekt</span>
-      )
-    }
-    <span aria-hidden="true">|</span>
-    <a href={projectUrl(project.id)}>Projektübersicht</a>
-    <span aria-hidden="true">|</span>
-    {
-      next ? (
-        <a href={storyUrl(next.id)} rel="next" title={next.data.title}>
-          Nächster Eintrag im Projekt →
-        </a>
-      ) : (
-        <span class="inaktiv">Nächster Eintrag im Projekt →</span>
+        <a href={url('/')}>Zur Startseite</a>
       )
     }
   </nav>

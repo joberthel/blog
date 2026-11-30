@@ -26,17 +26,19 @@ for (const story of stories) {
         <h2 id={`jahr-${year}`}>{year}</h2>
         <ul class="stream">
           {entries.map((story) => {
-            const project = projects.get(story.data.project.id);
+            const project = story.data.project && projects.get(story.data.project.id);
             return (
               <li>
                 <time class="datum" datetime={isoDate(story.data.date)}>
                   {isoDate(story.data.date)}
                 </time>{' '}
                 {project && (
-                  <a class="tag" href={projectUrl(project.id)}>
-                    [{project.data.title}]
-                  </a>
-                )}{' '}
+                  <>
+                    <a class="tag" href={projectUrl(project.id)}>
+                      [{project.data.title}]
+                    </a>{' '}
+                  </>
+                )}
                 <a href={storyUrl(story.id)}>{story.data.title}</a>
                 <span class="auszug">{excerptOf(story)}</span>
               </li>

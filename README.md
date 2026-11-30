@@ -59,13 +59,14 @@ Optionale, ausführlichere Einleitung in Markdown.
 ## Neue Story schreiben
 
 Datei `src/content/stories/<slug>.md` anlegen (URL: `/stories/<slug>/`).
-`project` ist der Dateiname des Projekts ohne `.md`:
+`project` ist der Dateiname des Projekts ohne `.md`. Ohne `project` steht die Story für
+sich allein (ohne Kapitelnummer und Vor/Zurück-Links):
 
 ```markdown
 ---
 title: "Teil 3: ESP32 auf dem Steckbrett"
 date: 2026-12-10
-project: highscreen-organizer
+project: highscreen-organizer # optional – weglassen für eine alleinstehende Story
 draft: true # optional – Entwürfe erscheinen nur in `pnpm dev`, nicht im Build
 excerpt: Optionaler Auszug für Startseite und RSS (sonst automatisch).
 ---
