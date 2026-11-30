@@ -34,6 +34,7 @@ const projectDownloads = (await getDownloads()).filter((d) => d.data.project?.id
 <BaseLayout title={project.data.title} description={project.data.summary}>
   <p class="brotkrumen"><a href={url('/projekte/')}>Projekte</a> » {project.data.title}</p>
   <h1>{project.data.title}</h1>
+  {project.data.draft && <p class="meta"><strong>ENTWURF</strong></p>}
 
   <dl class="infobox">
     <dt>Status:</dt>

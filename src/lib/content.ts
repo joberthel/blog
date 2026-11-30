@@ -49,28 +49,37 @@ export function longDate(date: Date): string {
   return new Intl.DateTimeFormat('de-DE', { dateStyle: 'long', timeZone: 'UTC' }).format(date);
 }
 
+/** Entwürfe sind nur im Dev-Server sichtbar. */
+const isVisible = ({ data }: { data: { draft: boolean } }) => !import.meta.env.PROD || !data.draft;
+
+/** Filter für Stories/Downloads: weder selbst Entwurf noch Teil eines Entwurfsprojekts. */
+async function visibleWithProject() {
+  const hidden = new Set((await getCollection('projects', (p) => !isVisible(p))).map((p) => p.id));
+  return (entry: Story | Download) => isVisible(entry) && !(entry.data.project && hidden.has(entry.data.project.id));
+}
+
 /** Veröffentlichte Stories (Entwürfe nur im Dev-Server), neueste zuerst. */
 export async function getPublishedStories(): Promise<Story[]> {
-  const stories = await getCollection('stories', ({ data }) => (import.meta.env.PROD ? !data.draft : true));
+  const stories = await getCollection('stories', await visibleWithProject());
   return stories.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id));
 }
 
-/** Alle Projekte, neuestes Startdatum zuerst. */
+/** Alle Projekte (Entwürfe nur im Dev-Server), neuestes Startdatum zuerst. */
 export async function getProjects(): Promise<Project[]> {
-  const projects = await getCollection('projects');
+  const projects = await getCollection('projects', isVisible);
   return projects.sort((a, b) => b.data.startedAt.getTime() - a.data.startedAt.getTime());
 }
 
-/** Alle Downloads, neuestes Release-Datum zuerst. */
+/** Alle Downloads (Entwürfe nur im Dev-Server), neuestes Release-Datum zuerst. */
 export async function getDownloads(): Promise<Download[]> {
-  const downloads = await getCollection('downloads');
+  const downloads = await getCollection('downloads', await visibleWithProject());
   return downloads.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id));
 }
 
 /** Stories eines Projekts in aufsteigender Reihenfolge (Logbuch). */
 export function storiesOfProject(stories: Story[], projectId: string): Story[] {
   return stories
-    .filter((story) => story.data.project.id === projectId)
+    .filter((story) => story.data.project?.id === projectId)
     .sort((a, b) => a.data.date.getTime() - b.data.date.getTime() || a.id.localeCompare(b.id));
 }
 

@@ -9,6 +9,8 @@ const projects = defineCollection({
     summary: z.string().min(1),
     status: z.enum(['aktiv', 'pausiert', 'abgeschlossen']),
     startedAt: z.coerce.date(),
+    /** Entwurf: nur in `pnpm dev` sichtbar, nicht im Build (gilt auch für Stories & Downloads des Projekts) */
+    draft: z.boolean().default(false),
   }),
 });
 
@@ -17,7 +19,9 @@ const stories = defineCollection({
   schema: z.strictObject({
     title: z.string().min(1),
     date: z.coerce.date(),
-    project: reference('projects'),
+    /** Optional – ohne Angabe steht die Story für sich allein */
+    project: reference('projects').optional(),
+    /** Entwurf: nur in `pnpm dev` sichtbar, nicht im Build */
     draft: z.boolean().default(false),
     /** Optionaler Auszug für Startseite & RSS (sonst automatisch aus dem Text) */
     excerpt: z.string().optional(),
@@ -52,6 +56,8 @@ const downloads = defineCollection({
     sourceUrl: z.url(),
     /** Optionale Lizenzangabe, z. B. "MIT" oder "GPL-3.0" */
     license: z.string().min(1).optional(),
+    /** Entwurf: nur in `pnpm dev` sichtbar, nicht im Build */
+    draft: z.boolean().default(false),
     /** Optionale Verknüpfung zu einem Projekt-Logbuch */
     project: reference('projects').optional(),
   }),

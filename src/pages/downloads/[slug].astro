@@ -35,6 +35,7 @@ const hasChecksums = item.data.files.some((f) => Boolean(f.sha256));
 >
   <p class="brotkrumen"><a href={url('/downloads/')}>Downloads</a> » {item.data.title}</p>
   <h1>{item.data.title}</h1>
+  {item.data.draft && <p class="meta"><strong>ENTWURF</strong></p>}
   {item.data.subtitle && <p class="seiten-untertitel">{item.data.subtitle}</p>}
 
   <dl class="infobox">

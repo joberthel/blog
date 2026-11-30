@@ -51,6 +51,7 @@ title: Mein neues Projekt
 summary: Ein bis zwei Sätze, worum es geht.
 status: aktiv # aktiv | pausiert | abgeschlossen
 startedAt: 2026-12-01
+draft: true # optional – nur in `pnpm dev` sichtbar, nicht im Build (samt Stories & Downloads)
 ---
 
 Optionale, ausführlichere Einleitung in Markdown.
@@ -59,13 +60,14 @@ Optionale, ausführlichere Einleitung in Markdown.
 ## Neue Story schreiben
 
 Datei `src/content/stories/<slug>.md` anlegen (URL: `/stories/<slug>/`).
-`project` ist der Dateiname des Projekts ohne `.md`:
+`project` ist der Dateiname des Projekts ohne `.md`. Ohne `project` steht die Story für
+sich allein (ohne Kapitelnummer und Vor/Zurück-Links):
 
 ```markdown
 ---
 title: "Teil 3: ESP32 auf dem Steckbrett"
 date: 2026-12-10
-project: highscreen-organizer
+project: highscreen-organizer # optional – weglassen für eine alleinstehende Story
 draft: true # optional – Entwürfe erscheinen nur in `pnpm dev`, nicht im Build
 excerpt: Optionaler Auszug für Startseite und RSS (sonst automatisch).
 ---
@@ -93,6 +95,7 @@ date: 2026-12-15
 summary: Kurze Beschreibung in ein bis zwei Sätzen.
 sourceUrl: https://github.com/joberthel/mein-werkzeug
 license: MIT # optional
+draft: true # optional – nur in `pnpm dev` sichtbar, nicht im Build
 project: highscreen-organizer # optional – verlinkt das zugehörige Projekt-Logbuch
 files:
   - platform: Windows (64-Bit)
